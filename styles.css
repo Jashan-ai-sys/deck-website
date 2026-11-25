@@ -341,28 +341,33 @@ body.browsing .tape { opacity: 0; pointer-events: none; } /* the Browse drawer c
 [data-stage="complete"] .printer-icon::after { content: "✓"; display: block; font: 700 10px/14px sans-serif; text-align: center; color: #fff; }
 @keyframes printer-spin { to { transform: rotate(360deg); } }
 .printer-slot { position: absolute; left: 20px; right: 20px; bottom: 10px; height: 8px; border-radius: 3px; background: #121110; box-shadow: inset 0 1px 3px #000; }
-.printer-out { position: relative; z-index: 2; width: calc(80% + 24px); max-width: 100%; margin-top: -14px; overflow: hidden; padding: 0 12px; }
+.printer-out {
+  position: relative; z-index: 2; width: calc(80% + 24px); max-width: 100%; margin-top: -14px; overflow: hidden; padding: 0 12px 14px;
+  filter: drop-shadow(0 10px 12px rgba(20, 22, 25, 0.22)); /* the paper's shadow on the wall grows as it feeds out */
+}
 .printer-out::before { content: ""; position: absolute; left: 12px; right: 12px; top: -2px; z-index: 2; height: 8px; background: rgba(20, 22, 25, 0.7); filter: blur(5px); pointer-events: none; }
 .receipt {
   padding: 18px 16px 20px; background: #fbfaf7; color: var(--ink); font: 12px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%; /* torn zig-zag bottom edge */
-  transform: translateY(calc(-100% - 6px));
+  translate: 0 calc(-100% - 6px);
+  transform: perspective(700px) rotateX(5deg); transform-origin: 50% 0; /* the free end curls toward you, so it widens a touch */
 }
-[data-stage="printing"] .receipt { animation: printer-feed 1.75s linear forwards; }
-[data-stage="complete"] .receipt { transform: none; }
-/* the paper advances one line at a time, like a thermal feed */
+[data-stage="printing"] .receipt { animation: printer-feed 2.8s linear forwards; }
+[data-stage="complete"] .receipt { translate: none; }
+/* A motor feed, measured from the reel frame by frame: a steady speed with a slight jitter for the first ~70%,
+   then it slows and settles over the last stretch. */
 @keyframes printer-feed {
-  0% { transform: translateY(calc(-100% + 2px)); }
-  7.5%, 10.5% { transform: translateY(-91%); }
-  18%, 21% { transform: translateY(-81%); }
-  28.5%, 31.5% { transform: translateY(-70%); }
-  39%, 42% { transform: translateY(-58%); }
-  49.5%, 52.5% { transform: translateY(-45%); }
-  60%, 63% { transform: translateY(-32%); }
-  70.5%, 73.5% { transform: translateY(-20%); }
-  81%, 84% { transform: translateY(-10%); }
-  91.5%, 94.5% { transform: translateY(-3%); }
-  100% { transform: translateY(0); }
+  0% { translate: 0 -100%; }
+  10% { translate: 0 -88.8%; }
+  20% { translate: 0 -76%; }
+  30% { translate: 0 -65.5%; }
+  40% { translate: 0 -52.6%; }
+  50% { translate: 0 -42.1%; }
+  60% { translate: 0 -29.2%; }
+  68.4% { translate: 0 -20%; }
+  85.4% { translate: 0 -6.3%; }
+  92.7% { translate: 0 -2.5%; }
+  100% { translate: 0 0; }
 }
 .receipt-brand { margin: 0 0 10px; text-align: center; font-weight: 700; letter-spacing: 0.16em; font-size: 11px; }
 .receipt .cf-items { margin: 0 0 8px; border-bottom: 1px dashed var(--line); font-size: 12px; }
@@ -499,6 +504,7 @@ body.lite .card-thumb { display: block; width: 100%; height: min(22vh, 180px); o
 @media (max-aspect-ratio: 9/10) and (max-height: 720px) {
   #confirm.panel { padding: 16px 20px; }
   #confirm .eyebrow, .receipt-foot { display: none; }
+  .printer-out { padding-bottom: 2px; } /* less room for the paper shadow */
   #confirm h2 { font-size: 30px; }
   #confirm .blurb { margin-bottom: 10px; }
   #confirm .board-preview { height: 76px; }

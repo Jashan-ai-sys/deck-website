@@ -96,7 +96,7 @@ function runPrinter() {
   clearTimeout(printTimer);
   if (reducedMotion()) { set('complete'); return; }
   set('processing');
-  printTimer = setTimeout(() => { set('printing'); printTimer = setTimeout(() => set('complete'), 1800); }, 700);
+  printTimer = setTimeout(() => { set('printing'); printTimer = setTimeout(() => set('complete'), 2850); }, 700); // 2850: the 2.8s feed in styles.css, plus a beat
 }
 
 // Hides the receipt without running its onDone, e.g. when the shopper has already gone elsewhere.
